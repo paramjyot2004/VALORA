@@ -1,0 +1,39 @@
+config_version: 1
+
+split_policy:
+  order:
+    - train
+    - calibration
+    - test
+  chronology_field: valuation_as_of
+  availability_field: available_at
+  train_end: null  # Set explicit UTC timestamp/date before training.
+  calibration_start: null
+  calibration_end: null
+  test_start: null
+  test_end: null
+  embargo_calendar_days: null  # Choose and document for the data/label process.
+  reject_overlapping_partitions: true
+  test_is_untouched_until_final_evaluation: true
+
+training:
+  random_seed: 1729
+  deterministic_backend_required: true
+  fit_preprocessing_on: train_only
+  hyperparameter_selection_on: training_partition_only
+
+calibration:
+  fit_on: calibration_partition_only
+  reuse_for_model_selection: false
+
+evaluation:
+  report_by_method: true
+  report_sample_counts: true
+  report_label_quality_breakdown: true
+  point_metrics:
+    - mae
+    - rmse
+    - mean_error
+  interval_metrics:
+    - empirical_coverage
+    - average_interval_width

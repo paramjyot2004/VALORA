@@ -1,0 +1,3 @@
+# Keep this directory, but never commit derived datasets or model artifacts.
+*
+!.gitignore

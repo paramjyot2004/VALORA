@@ -1,0 +1,83 @@
+config_version: 1
+
+scope:
+  instrument_type: plain_fixed_rate_corporate
+  supported_features: []
+
+target:
+  name: observed_clean_price_per_100_face
+  unit: price_points_per_100_face
+  price_basis: clean
+  label_source_required: true
+
+prediction:
+  compare_methods:
+    - dcf_only
+    - direct_ml
+    - dcf_plus_residual
+  residual_definition: observed_clean_price_minus_dcf_clean_price
+
+comparables:
+  min_eligible_count: null  # Required policy decision before inference.
+  max_age_days: null  # Required policy decision; measure from observation timestamp.
+  max_reference_age_days: null  # Required freshness policy for ratings and sector observations.
+  max_results: null  # Required result limit.
+  max_maturity_difference_days: null
+  max_duration_difference_years: null
+  max_rating_notches: null  # Requires a user-supplied agency/scale notch mapping when ratings differ.
+  max_coupon_rate_difference: null  # Decimal fraction per annum.
+  require_same_coupon_frequency: true
+  require_same_day_count: true
+  require_sector_when_target_has_sector: true
+  rating_scale_mappings: {}  # Supply source-specific label-to-notch mappings; no mapping is assumed.
+  sector_compatibility: []  # Supply source-taxonomy compatibility and distance rules explicitly.
+  ranking:
+    weights:
+      maturity_days: null
+      macaulay_duration_years: null
+      coupon_rate: null
+      rating_notches: null
+      issuer_sector: null
+    normalization_scales:
+      maturity_days: null
+      macaulay_duration_years: null
+      coupon_rate: null
+      rating_notches: null
+    minimum_weight_coverage: null
+  liquidity:
+    enabled: false  # No trade/liquidity observations or derived liquidity values are supplied.
+
+conformal:
+  alpha: 0.10  # Configurable nominal miscoverage; not a coverage guarantee.
+  method: split_absolute_residual
+  calibration_partition_only: true
+  report_empirical_coverage: true
+  report_average_interval_width: true
+
+abstention:
+  require_source_provenance: true
+  require_supported_instrument_terms: true
+  max_interval_width_price_points: null  # Required policy decision before inference.
+  insufficient_comparables: abstain
+  missing_required_inputs: abstain
+
+data_policy:
+  real_data_root: data/real
+  derived_data_root: data/derived
+  synthetic_test_data_root: tests/fixtures/synthetic
+  allow_synthetic_for_training: false
+  preserve_raw_source_records: true
+
+provenance:
+  observation_required_fields:
+    - source_id
+    - source_record_id
+    - observed_at
+    - available_at
+    - ingested_at
+  scope_identifier_rule: model_specific_instrument_issuer_or_curve_id
+  snapshot_required_fields:
+    - valuation_as_of
+    - instrument_id
+    - issuer_id
+    - currency

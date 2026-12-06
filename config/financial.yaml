@@ -1,0 +1,37 @@
+config_version: 1
+
+price:
+  target_basis: clean
+  unit: per_100_face
+  dirty_price_identity: clean_price_plus_accrued_interest
+  face_value_normalization_required: true
+
+instrument_terms:
+  scope: plain_fixed_rate_corporate
+  coupon_schedule_source: validated_instrument_terms
+  day_count_convention: null  # Required from validated terms or an explicit configured fallback.
+  coupon_frequency: null  # Required from validated terms or an explicit configured fallback.
+  business_day_convention: null  # Required from terms or explicit configuration.
+  settlement_lag_days: null  # Do not assume a market convention implicitly.
+  calendar_id: null
+
+schedule:
+  date_generation: null  # Supported calculation choice: backward_from_maturity.
+  month_roll_convention: null  # Supported: same_day or end_of_month.
+  stub_policy: null  # Supported: short_front or none.
+
+curves:
+  currency: null  # Must agree with instrument and curve currency.
+  risk_free_curve_id: null
+  credit_spread_source_id: null
+  discount_rate_construction: risk_free_plus_credit_spread
+  compounding_convention: null  # Must be explicitly selected before pricing.
+  curve_time_basis: null  # Supported: ACT/365F or ACT/ACT ISDA.
+  interpolation_method: linear_zero_rate
+  extrapolation_policy: reject
+  missing_curve_policy: abstain
+
+calculation:
+  valuation_timestamp_required: true
+  settlement_date_required: true
+  floating_point_tolerance: 1.0e-10

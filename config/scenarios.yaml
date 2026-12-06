@@ -1,0 +1,16 @@
+config_version: 1
+
+# Intentionally empty. Add approved user-defined shocks only; scenarios are not observations.
+scenarios: []
+
+scenario_schema:
+  required_fields:
+    - scenario_id
+    - description
+    - currency
+    - curve_shocks
+    - spread_shocks
+  units:
+    curve_shocks: basis_points
+    spread_shocks: basis_points
+  output_label: hypothetical_scenario_result_not_market_forecast
