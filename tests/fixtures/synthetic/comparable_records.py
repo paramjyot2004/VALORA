@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from valora.comparables.eligibility import ComparableBond
@@ -10,10 +10,10 @@ from valora.domain.models import BondInstrument, CurvePoint, QuoteObservation
 from valora.domain.reference_data import IssuerReferenceObservation
 from valora.finance.conventions import FinancialConventions
 
-AS_OF = datetime(2024, 1, 1, 17, 0, tzinfo=timezone.utc)
-OBSERVED_AT = datetime(2024, 1, 1, 16, 0, tzinfo=timezone.utc)
-AVAILABLE_AT = datetime(2024, 1, 1, 16, 5, tzinfo=timezone.utc)
-INGESTED_AT = datetime(2024, 1, 1, 16, 10, tzinfo=timezone.utc)
+AS_OF = datetime(2024, 1, 1, 17, 0, tzinfo=UTC)
+OBSERVED_AT = datetime(2024, 1, 1, 16, 0, tzinfo=UTC)
+AVAILABLE_AT = datetime(2024, 1, 1, 16, 5, tzinfo=UTC)
+INGESTED_AT = datetime(2024, 1, 1, 16, 10, tzinfo=UTC)
 RATING_SCHEME = "SYNTHETIC_TEST_RATING_SCALE_V1"
 SECTOR_SCHEME = "SYNTHETIC_TEST_SECTOR_TAXONOMY_V1"
 

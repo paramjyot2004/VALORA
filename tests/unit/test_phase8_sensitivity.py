@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
 
-from tests.fixtures.synthetic.ml_records import make_synthetic_example, ml_financial_conventions, synthetic_curves
-from tests.fixtures.synthetic.records import TEST_INGESTED_AT, instrument
+from tests.fixtures.synthetic.ml_records import (
+    make_synthetic_example,
+    ml_financial_conventions,
+    synthetic_curves,
+)
+from tests.fixtures.synthetic.records import TEST_INGESTED_AT
 from valora.domain.models import BondInstrument
 from valora.finance.valuation import value_bond
 from valora.stress import (
@@ -23,9 +27,9 @@ from valora.stress import (
 
 
 def test_zero_coupon_bond_duration_convexity_and_dv01_match_analytical_formulas() -> None:
-    as_of = datetime(2024, 1, 1, 17, 0, tzinfo=timezone.utc)
-    obs_at = datetime(2024, 1, 1, 16, 0, tzinfo=timezone.utc)
-    avail_at = datetime(2024, 1, 1, 16, 30, tzinfo=timezone.utc)
+    as_of = datetime(2024, 1, 1, 17, 0, tzinfo=UTC)
+    obs_at = datetime(2024, 1, 1, 16, 0, tzinfo=UTC)
+    avail_at = datetime(2024, 1, 1, 16, 30, tzinfo=UTC)
     settlement = date(2024, 1, 2)  # Non-coupon settlement day, T = 2 years on ACT/365F
     maturity = date(2026, 1, 1)  # 730 days after settlement = 2.000 years under ACT/365F
 
@@ -35,7 +39,7 @@ def test_zero_coupon_bond_duration_convexity_and_dv01_match_analytical_formulas(
         currency="USD",
         issue_date=date(2024, 1, 1),
         maturity_date=maturity,
-        coupon_rate=Decimal("0"),
+        coupon_rate=Decimal(0),
         coupon_rate_unit="decimal_fraction_per_annum",
         coupon_frequency_per_year=1,
         day_count_convention="ACT/365F",
@@ -68,10 +72,10 @@ def test_zero_coupon_bond_duration_convexity_and_dv01_match_analytical_formulas(
         config=StressConfig.from_yaml("config/scenarios.yaml"),
     )
 
-    t_years = Decimal("730") / Decimal("365")  # 2.0
+    t_years = Decimal(730) / Decimal(365)  # 2.0
     y = Decimal("0.05")
-    expected_mod = t_years / (Decimal("1") + y)
-    expected_conv = (t_years * (t_years + Decimal("1"))) / ((Decimal("1") + y) ** 2)
+    expected_mod = t_years / (Decimal(1) + y)
+    expected_conv = (t_years * (t_years + Decimal(1))) / ((Decimal(1) + y) ** 2)
 
     assert sens.macaulay_duration_years == t_years
     assert sens.modified_duration_years is not None
@@ -144,8 +148,8 @@ def test_scenario_taylor_attribution_matches_actual_dcf_shock_delta_closely() ->
     attributed = attribute_scenario_sensitivity(
         sens,
         base_dirty_price_per_100_face=base_val.dirty_price_per_100_face,
-        rate_shock_bps=Decimal("50"),
-        spread_shock_bps=Decimal("50"),
+        rate_shock_bps=Decimal(50),
+        spread_shock_bps=Decimal(50),
         actual_price_change=actual_delta,
     )
     assert attributed.first_order_taylor_delta is not None and attributed.first_order_taylor_delta < 0
@@ -167,7 +171,7 @@ def test_sensitivity_rejects_invalid_bumps_and_tiny_dirty_price() -> None:
             ex.risk_free_points,
             ex.credit_spread_points,
             conventions,
-            bump_bps=Decimal("0"),
+            bump_bps=Decimal(0),
         )
 
     with pytest.raises(NonFiniteValuationError, match="present value"):
@@ -178,5 +182,5 @@ def test_sensitivity_rejects_invalid_bumps_and_tiny_dirty_price() -> None:
             ex.risk_free_points,
             ex.credit_spread_points,
             conventions,
-            min_dirty_price=Decimal("1000"),
+            min_dirty_price=Decimal(1000),
         )

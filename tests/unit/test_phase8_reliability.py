@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import date, datetime, timezone
+from datetime import date
 from decimal import Decimal
+
 import pytest
 
 from tests.fixtures.synthetic.ml_records import (
@@ -23,6 +24,8 @@ from valora.stress import (
     StressConfig,
     build_custom_scenario,
     run_stress_scenario,
+)
+from valora.stress import (
     valuation as stress_valuation_mod,
 )
 from valora.uncertainty import fit_split_conformal_calibrator
@@ -146,7 +149,7 @@ def test_fail_closed_abstention_distinguishes_policy_violations(
         kwargs["risk_free_points"] = ex.risk_free_points[:1]
     elif mutation == "extrapolation":
         # Remove longest tenor (6y) while bond matures in ~2027-2028 (> 3y)
-        kwargs["risk_free_points"] = tuple(p for p in ex.risk_free_points if p.tenor != Decimal("6"))
+        kwargs["risk_free_points"] = tuple(p for p in ex.risk_free_points if p.tenor != Decimal(6))
     elif mutation == "unverified_nse_quote":
         assert ex.historical_quote is not None
         kwargs["historical_quote"] = replace(ex.historical_quote, source_id=NSE_BHAVCOPY_SOURCE_ID)
@@ -155,8 +158,8 @@ def test_fail_closed_abstention_distinguishes_policy_violations(
             scenario_id="bad_shock",
             description="Out of bounds shock",
             category="custom",
-            rate_shock_bps=Decimal("5000"),
-            spread_shock_bps=Decimal("0"),
+            rate_shock_bps=Decimal(5000),
+            spread_shock_bps=Decimal(0),
         )
     elif mutation == "insufficient_comparables":
         kwargs["comparable_candidates"] = ()

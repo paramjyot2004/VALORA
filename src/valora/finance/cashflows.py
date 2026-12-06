@@ -17,7 +17,11 @@ from valora.finance.conventions import (
     validate_coupon_rate_unit,
 )
 from valora.finance.day_count import year_fraction
-from valora.finance.errors import InvalidInstrumentTermsError, InvalidScheduleError, UnsupportedConventionError
+from valora.finance.errors import (
+    InvalidInstrumentTermsError,
+    InvalidScheduleError,
+    UnsupportedConventionError,
+)
 from valora.validation.data_quality import validate_record
 
 
@@ -59,7 +63,7 @@ def _add_months_from_anchor(anchor: date, months_before: int, roll: str) -> date
 def generate_cash_flows(
     instrument: BondInstrument,
     conventions: FinancialConventions,
-    face_amount: Decimal = Decimal("100"),
+    face_amount: Decimal = Decimal(100),
 ) -> tuple[CashFlow, ...]:
     """Generate coupon periods and repay all principal at maturity.
 

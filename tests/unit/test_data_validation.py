@@ -1,5 +1,5 @@
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
@@ -13,8 +13,7 @@ from tests.fixtures.synthetic.records import (
     snapshot,
     source_ref,
 )
-from valora.domain.models import BondInstrument
-from valora.domain.models import QuoteObservation
+from valora.domain.models import BondInstrument, QuoteObservation
 from valora.validation.data_quality import (
     select_available_as_of,
     validate_instrument_quote_pair,
@@ -58,7 +57,7 @@ def test_optional_quote_issuer_may_be_absent_from_mapping() -> None:
         (instrument(maturity_date=instrument().issue_date), "invalid_maturity_date"),
         (quote(observed_at=datetime(2024, 1, 2)), "naive_timestamp"),
         (risk_factor(instrument_id=None, issuer_id=None), "missing_identifier"),
-        (curve_point(tenor=Decimal("0")), "invalid_curve_term"),
+        (curve_point(tenor=Decimal(0)), "invalid_curve_term"),
     ],
 )
 def test_invalid_values_and_types_are_rejected(record: object, expected_code: str) -> None:
@@ -80,7 +79,7 @@ def test_instrument_quote_pair_checks_currency_and_identity() -> None:
 
 
 def test_point_in_time_selector_excludes_not_yet_available_record() -> None:
-    later_ref = source_ref(available_at=datetime(2024, 1, 2, 16, 0, tzinfo=timezone.utc))
+    later_ref = source_ref(available_at=datetime(2024, 1, 2, 16, 0, tzinfo=UTC))
     selection = select_available_as_of((quote(), later_ref), TEST_INGESTED_AT)
     assert len(selection.eligible) == 1
     assert len(selection.excluded) == 1
@@ -88,7 +87,7 @@ def test_point_in_time_selector_excludes_not_yet_available_record() -> None:
 
 
 def test_point_in_time_selector_excludes_future_observation() -> None:
-    future = quote(observed_at=datetime(2024, 1, 2, 16, 0, tzinfo=timezone.utc))
+    future = quote(observed_at=datetime(2024, 1, 2, 16, 0, tzinfo=UTC))
     selection = select_available_as_of((future,), TEST_INGESTED_AT)
     assert selection.eligible == ()
     assert selection.excluded[0].issue.code == "future_observation"
@@ -100,7 +99,7 @@ def test_point_in_time_selector_requires_timezone_aware_as_of() -> None:
 
 
 def test_snapshot_rejects_late_features_and_currency_mismatch() -> None:
-    late_ref = source_ref(available_at=datetime(2024, 1, 2, 16, 0, tzinfo=timezone.utc))
+    late_ref = source_ref(available_at=datetime(2024, 1, 2, 16, 0, tzinfo=UTC))
     foreign_ref = source_ref(source_record_id="curve-eur", currency="EUR")
     result = snapshot(input_record_refs=(late_ref, foreign_ref))
     issue_codes = codes(validate_record(result))

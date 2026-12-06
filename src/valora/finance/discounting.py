@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Iterable
+from itertools import pairwise
 
 from valora.domain.models import CurvePoint
 from valora.finance.conventions import FinancialConventions, require_value
@@ -87,9 +88,11 @@ def _prepare_series(
             raise CurveValidationError("Curve currency does not match the bond currency.")
         if point.observed_at > valuation_as_of or point.available_at > valuation_as_of:
             raise CurveValidationError("Curve point was not observable and available at valuation_as_of.")
-        if point.compounding_convention is not None:
-            if point.compounding_convention.lower() != compounding:
-                raise CurveValidationError("Curve-point compounding conflicts with configured compounding.")
+        if (
+            point.compounding_convention is not None
+            and point.compounding_convention.lower() != compounding
+        ):
+            raise CurveValidationError("Curve-point compounding conflicts with configured compounding.")
         observed_at_values.add(point.observed_at)
         time_years = _point_time(point, time_basis)
         if time_years <= 0:
@@ -113,7 +116,7 @@ def _interpolate(nodes: tuple[ZeroRateNode, ...], time_years: Decimal) -> Decima
     for node in nodes:
         if time_years == node.time_years:
             return node.zero_rate
-    for left, right in zip(nodes, nodes[1:], strict=False):
+    for left, right in pairwise(nodes):
         if left.time_years < time_years < right.time_years:
             weight = (time_years - left.time_years) / (right.time_years - left.time_years)
             return left.zero_rate + weight * (right.zero_rate - left.zero_rate)

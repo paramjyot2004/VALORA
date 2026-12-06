@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Callable, Generic, Iterable, Literal, Protocol, TypeVar
+from typing import Generic, Literal, Protocol, TypeVar
 
 from valora.validation.data_quality import ValidationIssue, observation_identity, validate_record
 
@@ -138,7 +139,7 @@ def ingest_records(
         if not issues:
             try:
                 parsed = parser.parse(raw)
-            except Exception as error:
+            except ValueError as error:
                 issues.append(ValidationIssue("parse_error", f"{type(error).__name__}: {error}"))
             if parsed is None and not issues:
                 issues.append(ValidationIssue("invalid_parser_output", "Parser returned no record."))

@@ -25,7 +25,7 @@ def test_scenarios_yaml_loads_explicit_illustrative_presets_and_tolerances() -> 
     assert cfg.custom_scenarios == ()
     assert cfg.sensitivity.finite_difference_bump_bps == Decimal("1.0")
     assert cfg.sensitivity.normalize_duration_by == "dirty_price"
-    assert cfg.tolerances.max_abs_rate_shock_bps == Decimal("1000")
+    assert cfg.tolerances.max_abs_rate_shock_bps == Decimal(1000)
 
     combined = build_combined_scenarios(cfg)
     ids = [s.scenario_id for s in combined]
@@ -37,16 +37,16 @@ def test_scenarios_yaml_loads_explicit_illustrative_presets_and_tolerances() -> 
         "severe_adverse_market",
     ]
     by_id = {s.scenario_id: s for s in combined}
-    assert by_id["combined_base"].rate_shock_bps == Decimal("0")
-    assert by_id["combined_base"].spread_shock_bps == Decimal("0")
+    assert by_id["combined_base"].rate_shock_bps == Decimal(0)
+    assert by_id["combined_base"].spread_shock_bps == Decimal(0)
     assert by_id["rising_rates_widening_spreads"].rate_shock_bps > 0
     assert by_id["rising_rates_widening_spreads"].spread_shock_bps > 0
     assert by_id["falling_rates_widening_spreads"].rate_shock_bps < 0
     assert by_id["falling_rates_widening_spreads"].spread_shock_bps > 0
     assert by_id["rising_rates_tightening_spreads"].rate_shock_bps > 0
     assert by_id["rising_rates_tightening_spreads"].spread_shock_bps < 0
-    assert by_id["severe_adverse_market"].rate_shock_bps == Decimal("200")
-    assert by_id["severe_adverse_market"].spread_shock_bps == Decimal("200")
+    assert by_id["severe_adverse_market"].rate_shock_bps == Decimal(200)
+    assert by_id["severe_adverse_market"].spread_shock_bps == Decimal(200)
 
 
 def test_custom_scenario_builder_and_suite_assembly(tmp_path: Path) -> None:
@@ -76,8 +76,8 @@ def test_custom_scenario_builder_and_suite_assembly(tmp_path: Path) -> None:
         build_custom_scenario(
             scenario_id="too_extreme",
             description="Too extreme",
-            rate_shock_bps=Decimal("2000"),
-            spread_shock_bps=Decimal("0"),
+            rate_shock_bps=Decimal(2000),
+            spread_shock_bps=Decimal(0),
             config=cfg,
         )
     with pytest.raises(InvalidShockError, match="booleans"):
@@ -108,5 +108,5 @@ def test_custom_scenario_builder_and_suite_assembly(tmp_path: Path) -> None:
     yaml_file.write_text(updated_yaml, encoding="utf-8")
     loaded_custom_cfg = StressConfig.from_yaml(yaml_file)
     assert len(loaded_custom_cfg.custom_scenarios) == 1
-    assert loaded_custom_cfg.custom_scenarios[0].rate_shock_bps == Decimal("40")
-    assert loaded_custom_cfg.custom_scenarios[0].spread_shock_bps == Decimal("80")
+    assert loaded_custom_cfg.custom_scenarios[0].rate_shock_bps == Decimal(40)
+    assert loaded_custom_cfg.custom_scenarios[0].spread_shock_bps == Decimal(80)

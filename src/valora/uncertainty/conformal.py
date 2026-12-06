@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import math
+from collections.abc import Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
-import math
 from statistics import median
-from typing import AbstractSet, Literal, Sequence
+from typing import Literal
 
 from valora.ml.dataset import SnapshotRow
 from valora.ml.models import TrainedValuationModel, predict_point_prices
@@ -60,7 +62,7 @@ class SplitConformalCalibrator:
 
     def predict_intervals(self, predictions: Sequence[Decimal]) -> tuple[ConformalInterval, ...]:
         """Wrap point predictions in symmetric split conformal intervals."""
-        nominal = Decimal("1") - self.alpha
+        nominal = Decimal(1) - self.alpha
         intervals: list[ConformalInterval] = []
         for pred in predictions:
             lower = pred - self.quantile_radius
@@ -174,7 +176,7 @@ def evaluate_conformal_intervals(
     widths = [float(interval.interval_width) for interval in intervals]
     return IntervalEvaluationMetrics(
         alpha=alpha,
-        nominal_coverage=float(Decimal("1") - alpha),
+        nominal_coverage=float(Decimal(1) - alpha),
         sample_count=len(rows),
         empirical_coverage=sum(covered) / len(covered),
         average_interval_width=sum(widths) / len(widths),

@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import csv
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from types import MappingProxyType
-from typing import Literal, Mapping
+from typing import Literal
 
 from valora.domain.models import CurvePoint
 from valora.finance.errors import CurveRangeError, MissingCurveError
@@ -314,8 +315,8 @@ def _parse_nodes(data_rows: list[list[str]]) -> tuple[FbilZcycNode, ...]:
                 tenor_years=tenor,
                 semiannual_yield_pct=semi_pct,
                 annualized_yield_pct=ann_pct,
-                semiannual_rate=semi_pct / Decimal("100"),
-                annualized_rate=ann_pct / Decimal("100"),
+                semiannual_rate=semi_pct / Decimal(100),
+                annualized_rate=ann_pct / Decimal(100),
             )
         )
 
@@ -410,7 +411,7 @@ def load_fbil_zcyc_file(
 
     file_path = Path(path)
     payload = file_path.read_bytes()
-    received = ingested_at if ingested_at is not None else datetime.now(timezone.utc)
+    received = ingested_at if ingested_at is not None else datetime.now(UTC)
     raw_record = RawInputRecord(
         source_id=source_id,
         source_record_id=file_path.name,

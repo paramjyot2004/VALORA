@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import Sequence
 
+from valora.comparables.eligibility import (
+    ComparableBond,
+    ComparableConfigurationError,
+    ComparablePolicy,
+    EligibilityDecision,
+    evaluate_eligibility,
+)
 from valora.domain.models import BondInstrument, CurvePoint, SourceRecordRef
 from valora.domain.reference_data import IssuerReferenceObservation
 from valora.features.engineering import (
@@ -17,13 +24,6 @@ from valora.features.engineering import (
 )
 from valora.finance.conventions import FinancialConventions
 from valora.validation.data_quality import validate_record
-from valora.comparables.eligibility import (
-    ComparableBond,
-    ComparableConfigurationError,
-    ComparablePolicy,
-    EligibilityDecision,
-    evaluate_eligibility,
-)
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,5 +1,5 @@
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
@@ -28,11 +28,11 @@ from valora.comparables import (
 def policy(**overrides: object) -> ComparablePolicy:
     values: dict[str, object] = {
         "min_eligible_count": 1,
-        "max_age_days": Decimal("3"),
-        "max_reference_age_days": Decimal("1000"),
+        "max_age_days": Decimal(3),
+        "max_reference_age_days": Decimal(1000),
         "max_results": 10,
         "max_maturity_difference_days": 800,
-        "max_duration_difference_years": Decimal("1"),
+        "max_duration_difference_years": Decimal(1),
         "max_rating_notches": 1,
         "max_coupon_rate_difference": Decimal("0.10"),
         "minimum_weight_coverage": Decimal("0.80"),
@@ -44,10 +44,10 @@ def policy(**overrides: object) -> ComparablePolicy:
             ("issuer_sector", Decimal("0.10")),
         ),
         "normalization_scales": (
-            ("maturity_days", Decimal("800")),
-            ("macaulay_duration_years", Decimal("1")),
+            ("maturity_days", Decimal(800)),
+            ("macaulay_duration_years", Decimal(1)),
             ("coupon_rate", Decimal("0.10")),
-            ("rating_notches", Decimal("2")),
+            ("rating_notches", Decimal(2)),
         ),
         "rating_scale_mappings": (),
         "sector_compatibility": (),
@@ -113,13 +113,13 @@ def test_quote_recency_breaks_distance_ties_before_instrument_id() -> None:
     target = bond()
     older_quote = comparable(
         bond("SYNTHETIC-COMP-A-OLDER", "SYNTHETIC-ISSUER-A-OLDER"),
-        quote_observed_at=datetime(2024, 1, 1, 16, 0, tzinfo=timezone.utc),
-        quote_available_at=datetime(2024, 1, 1, 16, 5, tzinfo=timezone.utc),
+        quote_observed_at=datetime(2024, 1, 1, 16, 0, tzinfo=UTC),
+        quote_available_at=datetime(2024, 1, 1, 16, 5, tzinfo=UTC),
     )
     newer_quote = comparable(
         bond("SYNTHETIC-COMP-Z-NEWER", "SYNTHETIC-ISSUER-Z-NEWER"),
-        quote_observed_at=datetime(2024, 1, 1, 16, 30, tzinfo=timezone.utc),
-        quote_available_at=datetime(2024, 1, 1, 16, 35, tzinfo=timezone.utc),
+        quote_observed_at=datetime(2024, 1, 1, 16, 30, tzinfo=UTC),
+        quote_available_at=datetime(2024, 1, 1, 16, 35, tzinfo=UTC),
     )
     result = rank(target, [older_quote, newer_quote])
     assert result.matches[0].candidate.instrument.instrument_id == "SYNTHETIC-COMP-Z-NEWER"
@@ -228,18 +228,18 @@ def test_future_observation_availability_and_stale_quotes_are_excluded() -> None
     target = bond()
     future_observed = comparable(
         bond("SYNTHETIC-FUTURE-OBS", "SYNTHETIC-ISSUER-FUTURE-OBS"),
-        quote_observed_at=datetime(2024, 1, 1, 18, 0, tzinfo=timezone.utc),
-        quote_available_at=datetime(2024, 1, 1, 18, 5, tzinfo=timezone.utc),
+        quote_observed_at=datetime(2024, 1, 1, 18, 0, tzinfo=UTC),
+        quote_available_at=datetime(2024, 1, 1, 18, 5, tzinfo=UTC),
     )
     not_available = comparable(
         bond("SYNTHETIC-FUTURE-AVAILABLE", "SYNTHETIC-ISSUER-FUTURE-AVAILABLE"),
         quote_observed_at=AVAILABLE_AT,
-        quote_available_at=datetime(2024, 1, 1, 18, 0, tzinfo=timezone.utc),
+        quote_available_at=datetime(2024, 1, 1, 18, 0, tzinfo=UTC),
     )
     old_quote = comparable(
         bond("SYNTHETIC-STALE", "SYNTHETIC-ISSUER-STALE"),
-        quote_observed_at=datetime(2023, 12, 1, 16, 0, tzinfo=timezone.utc),
-        quote_available_at=datetime(2023, 12, 1, 16, 5, tzinfo=timezone.utc),
+        quote_observed_at=datetime(2023, 12, 1, 16, 0, tzinfo=UTC),
+        quote_available_at=datetime(2023, 12, 1, 16, 5, tzinfo=UTC),
     )
     result = rank(target, [future_observed, not_available, old_quote])
     reasons = {item.instrument_id: set(item.reason_codes) for item in result.exclusions}
@@ -254,7 +254,7 @@ def test_invalid_quote_is_excluded_without_comparing_malformed_fields() -> None:
     invalid_quote = replace(
         invalid_candidate.quote,
         observed_at="not-a-timestamp",
-        quoted_price_per_100_face=Decimal("-1"),
+        quoted_price_per_100_face=Decimal(-1),
     )
     candidate = ComparableBond(
         instrument=invalid_candidate.instrument,
@@ -295,7 +295,7 @@ def test_maturity_and_duration_tolerances_are_hard_eligibility_filters() -> None
         [shorter_maturity],
         selection_policy=policy(
             max_maturity_difference_days=100,
-            max_duration_difference_years=Decimal("1"),
+            max_duration_difference_years=Decimal(1),
         ),
     )
     duration_result = rank(

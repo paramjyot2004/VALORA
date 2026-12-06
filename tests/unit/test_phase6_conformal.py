@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -31,7 +31,7 @@ def test_finite_sample_conformal_quantile_math_and_insufficient_sample_check() -
     residuals = [Decimal(str(i)) for i in range(1, 11)]  # 1..10, n=10
     # ceil((10 + 1) * 0.90) = ceil(9.9) = 10 -> 10th element = Decimal("10")
     q90 = compute_finite_sample_conformal_quantile(residuals, Decimal("0.10"))
-    assert q90 == Decimal("10")
+    assert q90 == Decimal(10)
 
     # n=8 is insufficient for alpha=0.10 since ceil(9 * 0.90) = 9 > 8
     with pytest.raises(InsufficientCalibrationDataError, match="at least 9"):
@@ -88,7 +88,7 @@ def test_split_conformal_calibrator_enforces_partition_isolation_and_evaluates()
         allow_synthetic_for_testing=True,
     )
     assert calibrator.calibration_sample_count == 10
-    assert calibrator.quantile_radius >= Decimal("0")
+    assert calibrator.quantile_radius >= Decimal(0)
     assert calibrator.is_synthetic_test_only is True
 
     test_preds = predict_point_prices(model, splits.test)
@@ -97,7 +97,7 @@ def test_split_conformal_calibrator_enforces_partition_isolation_and_evaluates()
     for iv in intervals:
         assert iv.lower_bound == iv.point_estimate - calibrator.quantile_radius
         assert iv.upper_bound == iv.point_estimate + calibrator.quantile_radius
-        assert iv.interval_width == Decimal("2") * calibrator.quantile_radius
+        assert iv.interval_width == Decimal(2) * calibrator.quantile_radius
 
     metrics = evaluate_conformal_intervals(splits.test, intervals, alpha=Decimal("0.10"))
     assert metrics.sample_count == len(splits.test)

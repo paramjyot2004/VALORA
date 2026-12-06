@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime
 from decimal import Decimal
-from typing import Iterable
 
 from valora.domain.models import CurvePoint
 from valora.finance.conventions import FinancialConventions, require_value

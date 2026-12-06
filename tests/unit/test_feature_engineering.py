@@ -1,5 +1,5 @@
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from tests.fixtures.synthetic.comparable_records import (
@@ -15,8 +15,7 @@ from tests.fixtures.synthetic.comparable_records import (
     target_references,
 )
 from valora.domain.models import SourceRecordRef
-from valora.features.engineering import engineer_bond_features
-from valora.features.engineering import FeatureDatum
+from valora.features.engineering import FeatureDatum, engineer_bond_features
 
 
 def test_structural_quote_and_reference_features_are_source_attributed() -> None:
@@ -27,7 +26,7 @@ def test_structural_quote_and_reference_features_are_source_attributed() -> None
         valuation_as_of=AS_OF,
         reference_observations=target_references(instrument),
         quote=quote_record,
-        max_reference_age_days=Decimal("10"),
+        max_reference_age_days=Decimal(10),
         financial_conventions=financial_conventions(),
         risk_free_points=curves()[0],
         credit_spread_points=curves()[1],
@@ -53,9 +52,9 @@ def test_duration_matches_independent_two_year_hand_calculation() -> None:
         risk_free_points=risk_free,
         credit_spread_points=spread,
     )
-    pv_year_one = Decimal("5") / Decimal("1.05")
-    pv_year_two = Decimal("105") / (Decimal("1.05") ** 2)
-    expected_macaulay_duration = (pv_year_one + Decimal(2) * pv_year_two) / Decimal("100")
+    pv_year_one = Decimal(5) / Decimal("1.05")
+    pv_year_two = Decimal(105) / (Decimal("1.05") ** 2)
+    expected_macaulay_duration = (pv_year_one + Decimal(2) * pv_year_two) / Decimal(100)
     assert features.get("macaulay_duration_years").value == expected_macaulay_duration
     assert features.get("macaulay_duration_years").source_refs
 
@@ -111,8 +110,8 @@ def test_missing_reference_observations_are_not_filled_or_matched() -> None:
 
 def test_future_rating_and_sector_records_are_unavailable_as_of() -> None:
     instrument = bond()
-    future_observed = datetime(2024, 1, 1, 18, 0, tzinfo=timezone.utc)
-    future_available = datetime(2024, 1, 1, 18, 5, tzinfo=timezone.utc)
+    future_observed = datetime(2024, 1, 1, 18, 0, tzinfo=UTC)
+    future_available = datetime(2024, 1, 1, 18, 5, tzinfo=UTC)
     references = (
         reference(
             instrument,
@@ -135,7 +134,7 @@ def test_future_rating_and_sector_records_are_unavailable_as_of() -> None:
         instrument,
         valuation_as_of=AS_OF,
         reference_observations=references,
-        max_reference_age_days=Decimal("10"),
+        max_reference_age_days=Decimal(10),
     )
     assert features.get("credit_rating") is None
     assert features.get("issuer_sector") is None
@@ -145,8 +144,8 @@ def test_future_or_dirty_quotes_are_not_market_price_features() -> None:
     instrument = bond()
     future_quote = quote(
         instrument,
-        observed_at=datetime(2024, 1, 1, 18, 0, tzinfo=timezone.utc),
-        available_at=datetime(2024, 1, 1, 18, 5, tzinfo=timezone.utc),
+        observed_at=datetime(2024, 1, 1, 18, 0, tzinfo=UTC),
+        available_at=datetime(2024, 1, 1, 18, 5, tzinfo=UTC),
     )
     future_features = engineer_bond_features(
         instrument,
@@ -182,8 +181,8 @@ def test_liquidity_provider_is_optional_and_future_values_are_rejected() -> None
     future_ref = SourceRecordRef(
         source_id="SYNTHETIC_TEST_LIQUIDITY_SOURCE",
         source_record_id="synthetic-future-turnover",
-        observed_at=datetime(2024, 1, 1, 18, 0, tzinfo=timezone.utc),
-        available_at=datetime(2024, 1, 1, 18, 5, tzinfo=timezone.utc),
+        observed_at=datetime(2024, 1, 1, 18, 0, tzinfo=UTC),
+        available_at=datetime(2024, 1, 1, 18, 5, tzinfo=UTC),
         instrument_id=instrument.instrument_id,
         issuer_id=instrument.issuer_id,
         currency=instrument.currency,

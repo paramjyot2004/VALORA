@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Iterable
 
 from valora.domain.models import CurvePoint, SourceRecordRef
 from valora.finance.conventions import FinancialConventions, require_value
 from valora.finance.day_count import year_fraction
-from valora.finance.errors import MissingConventionError, UnsupportedConventionError
+from valora.finance.errors import UnsupportedConventionError
 from valora.stress.errors import (
     InvalidShockError,
     StressAbstentionError,
@@ -34,7 +34,7 @@ class ShockedCurveSeries:
 
 def _shift_point_rate(point: CurvePoint, shock_bps: Decimal) -> Decimal:
     if point.rate_unit == "decimal_fraction":
-        shifted = point.rate + shock_bps / Decimal("10000")
+        shifted = point.rate + shock_bps / Decimal(10000)
     elif point.rate_unit == "basis_points":
         shifted = point.rate + shock_bps
     else:

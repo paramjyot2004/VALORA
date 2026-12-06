@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import replace
-from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal
 import json
+from dataclasses import replace
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -237,7 +237,7 @@ def test_chronological_splitter_enforces_embargo_and_ordering() -> None:
     # Tightening gap below embargo_calendar_days fails
     bad_cfg = replace(
         split_cfg,
-        calibration_start=datetime(2024, 3, 21, 12, 0, tzinfo=timezone.utc),
+        calibration_start=datetime(2024, 3, 21, 12, 0, tzinfo=UTC),
     )
     with pytest.raises(SplitPolicyError, match="embargo_calendar_days"):
         split_chronologically(rows, bad_cfg)

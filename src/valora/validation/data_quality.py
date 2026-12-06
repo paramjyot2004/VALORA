@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable, Mapping
 from dataclasses import MISSING, dataclass, fields, is_dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Iterable, Mapping, Protocol, TypeVar
+from typing import Protocol, TypeVar
 
 from valora.domain.models import (
     BondInstrument,
@@ -108,16 +109,19 @@ def _timestamp(value: object, field: str, issues: list[ValidationIssue]) -> bool
     return True
 
 
-def _validate_provenance(record: object, issues: list[ValidationIssue]) -> None:
+def _validate_provenance(
+    record: BondInstrument | QuoteObservation | CurvePoint | RiskFactorObservation,
+    issues: list[ValidationIssue],
+) -> None:
     for name in ("source_id", "source_record_id"):
         _nonblank(getattr(record, name), name, issues)
 
     timestamp_names = ("observed_at", "available_at", "ingested_at")
     valid = {name: _timestamp(getattr(record, name), name, issues) for name in timestamp_names}
     if all(valid.values()):
-        observed_at = getattr(record, "observed_at")
-        available_at = getattr(record, "available_at")
-        ingested_at = getattr(record, "ingested_at")
+        observed_at = record.observed_at
+        available_at = record.available_at
+        ingested_at = record.ingested_at
         if observed_at > available_at:
             issues.append(
                 ValidationIssue(
@@ -263,13 +267,17 @@ def validate_record(record: object) -> tuple[ValidationIssue, ...]:
                 )
         elif record.tenor_unit is not None:
             issues.append(ValidationIssue("invalid_curve_term", "tenor_unit requires tenor.", "tenor_unit"))
-        if has_maturity and _date(record.maturity_date, "maturity_date", issues):
-            if _is_aware_timestamp(record.observed_at) and record.maturity_date <= record.observed_at.date():
-                issues.append(
-                    ValidationIssue(
-                        "invalid_curve_term", "Curve maturity must follow observation date.", "maturity_date"
-                    )
+        if (
+            has_maturity
+            and _date(record.maturity_date, "maturity_date", issues)
+            and _is_aware_timestamp(record.observed_at)
+            and record.maturity_date <= record.observed_at.date()
+        ):
+            issues.append(
+                ValidationIssue(
+                    "invalid_curve_term", "Curve maturity must follow observation date.", "maturity_date"
                 )
+            )
         if record.compounding_convention is not None:
             _nonblank(record.compounding_convention, "compounding_convention", issues)
         _validate_provenance(record, issues)

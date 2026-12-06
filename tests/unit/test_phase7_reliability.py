@@ -103,7 +103,7 @@ def test_phase7_decision_values_when_all_gates_pass() -> None:
     assert decision.point_estimate is not None
     assert decision.interval is not None
     assert decision.reliability.checks_passed == 6
-    assert decision.reliability.reliability_score == Decimal("1")
+    assert decision.reliability.reliability_score == Decimal(1)
     assert decision.eligible_comparables_count == 1
     assert decision.is_synthetic_test_only is True
 

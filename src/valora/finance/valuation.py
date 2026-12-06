@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Iterable
 
 from valora.domain.models import BondInstrument, CurvePoint
 from valora.finance.cashflows import CashFlow, generate_cash_flows
@@ -41,7 +41,7 @@ def calculate_accrued_interest(
     instrument: BondInstrument,
     settlement_date: date,
     conventions: FinancialConventions,
-    face_amount: Decimal = Decimal("100"),
+    face_amount: Decimal = Decimal(100),
     cash_flows: tuple[CashFlow, ...] | None = None,
 ) -> Decimal:
     """Calculate coupon accrued from the last coupon date to settlement.
@@ -75,7 +75,7 @@ def value_bond(
     risk_free_points: Iterable[CurvePoint],
     credit_spread_points: Iterable[CurvePoint],
     conventions: FinancialConventions,
-    face_amount: Decimal = Decimal("100"),
+    face_amount: Decimal = Decimal(100),
 ) -> BondValuation:
     """Value future contractual cash flows and return dirty/clean prices per 100 face.
 

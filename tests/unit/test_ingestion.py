@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import UTC
 
 from tests.fixtures.synthetic.records import TEST_INGESTED_AT, quote
 from valora.ingestion.interfaces import RawInputRecord, ingest_records
@@ -41,7 +41,7 @@ def raw_record(record_id: str, payload: bytes) -> RawInputRecord:
         source_id="SYNTHETIC_TEST_ONLY",
         source_record_id=record_id,
         data_classification="synthetic_test",
-        received_at=TEST_INGESTED_AT.astimezone(timezone.utc),
+        received_at=TEST_INGESTED_AT.astimezone(UTC),
         payload=payload,
         media_type="application/json",
     )

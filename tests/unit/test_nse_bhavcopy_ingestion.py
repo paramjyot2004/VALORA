@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from valora.ingestion import (
     parse_nse_bhavcopy_bytes,
 )
 
-SYNTHETIC_RECEIVED_AT = datetime(2026, 12, 5, 12, 0, tzinfo=timezone.utc)
+SYNTHETIC_RECEIVED_AT = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
 HEADER = (
     b"Trade Date,ISIN,Last Trade Price (in Rs.),Last Trade Value (Rs. in lacs),"
     b"Total Trade Value (Rs. in lacs),Last Trade Yield (YTM) (Annualized) (%),"

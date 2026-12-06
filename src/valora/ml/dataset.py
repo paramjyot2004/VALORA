@@ -2,14 +2,30 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
-from typing import Iterable, Sequence
 
-from valora.comparables import ComparablePolicy, ComparableSearchResult, rank_comparables
-from valora.domain.models import CurvePoint, QuoteObservation, SourceRecordRef, ValuationSnapshot
-from valora.features.engineering import FeatureDatum, LiquidityFeatureProvider, engineer_bond_features
+from valora.comparables import (
+    ComparableBond,
+    ComparablePolicy,
+    ComparableSearchResult,
+    rank_comparables,
+)
+from valora.domain.models import (
+    BondInstrument,
+    CurvePoint,
+    QuoteObservation,
+    SourceRecordRef,
+    ValuationSnapshot,
+)
+from valora.domain.reference_data import IssuerReferenceObservation
+from valora.features.engineering import (
+    FeatureDatum,
+    LiquidityFeatureProvider,
+    engineer_bond_features,
+)
 from valora.finance.conventions import FinancialConventions
 from valora.finance.errors import FinancialEngineError
 from valora.finance.valuation import BondValuation, value_bond
@@ -91,9 +107,7 @@ def _contains_synthetic_marker(example: VerifiedValuationExample) -> bool:
         return True
     if any(point.source_id.upper().startswith("SYNTHETIC") for point in example.risk_free_points):
         return True
-    if any(point.source_id.upper().startswith("SYNTHETIC") for point in example.credit_spread_points):
-        return True
-    return False
+    return any(point.source_id.upper().startswith("SYNTHETIC") for point in example.credit_spread_points)
 
 
 def _comparable_summary(

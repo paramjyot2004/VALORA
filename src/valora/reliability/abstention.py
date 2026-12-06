@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal, Sequence
+from typing import Literal
 
 from valora.comparables import (
     ComparableBond,
@@ -121,9 +122,7 @@ def _is_synthetic_input(
         return True
     if any(p.source_id.upper().startswith("SYNTHETIC") for p in risk_free_points):
         return True
-    if any(p.source_id.upper().startswith("SYNTHETIC") for p in credit_spread_points):
-        return True
-    return False
+    return any(p.source_id.upper().startswith("SYNTHETIC") for p in credit_spread_points)
 
 
 def evaluate_valuation_decision(

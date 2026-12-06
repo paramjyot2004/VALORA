@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
@@ -19,36 +19,36 @@ from valora.stress import (
     build_spread_shock_scenarios,
 )
 
-AS_OF = datetime(2024, 5, 10, 17, 0, tzinfo=timezone.utc)
-OBS_AT = datetime(2024, 5, 10, 16, 0, tzinfo=timezone.utc)
-AVAIL_AT = datetime(2024, 5, 10, 16, 30, tzinfo=timezone.utc)
+AS_OF = datetime(2024, 5, 10, 17, 0, tzinfo=UTC)
+OBS_AT = datetime(2024, 5, 10, 16, 0, tzinfo=UTC)
+AVAIL_AT = datetime(2024, 5, 10, 16, 30, tzinfo=UTC)
 
 
 def test_required_spread_shock_presets_match_phase8_spec() -> None:
     cfg = StressConfig.from_yaml("config/scenarios.yaml")
     scenarios = build_spread_shock_scenarios(cfg)
     assert [s.spread_shock_bps for s in scenarios] == [
-        Decimal("0"),
-        Decimal("25"),
-        Decimal("50"),
-        Decimal("100"),
-        Decimal("200"),
-        Decimal("-25"),
-        Decimal("-50"),
+        Decimal(0),
+        Decimal(25),
+        Decimal(50),
+        Decimal(100),
+        Decimal(200),
+        Decimal(-25),
+        Decimal(-50),
     ]
-    assert all(s.rate_shock_bps == Decimal("0") for s in scenarios)
+    assert all(s.rate_shock_bps == Decimal(0) for s in scenarios)
 
 
 @pytest.mark.parametrize(
     "spread_bps",
     [
-        Decimal("0"),
-        Decimal("25"),
-        Decimal("50"),
-        Decimal("100"),
-        Decimal("200"),
-        Decimal("-25"),
-        Decimal("-50"),
+        Decimal(0),
+        Decimal(25),
+        Decimal(50),
+        Decimal(100),
+        Decimal(200),
+        Decimal(-25),
+        Decimal(-50),
     ],
 )
 def test_credit_spread_shock_preserves_original_curve_and_shifts_spreads(spread_bps: Decimal) -> None:
@@ -61,11 +61,11 @@ def test_credit_spread_shock_preserves_original_curve_and_shifts_spreads(spread_
         valuation_as_of=AS_OF,
         conventions=ml_financial_conventions(),
         currency="USD",
-        max_abs_shock_bps=Decimal("1000"),
+        max_abs_shock_bps=Decimal(1000),
     )
 
     assert tuple((p.tenor, p.rate, p.source_id) for p in spreads) == original_snapshot
-    expected_rate = Decimal("0.015") + spread_bps / Decimal("10000")
+    expected_rate = Decimal("0.015") + spread_bps / Decimal(10000)
     assert all(p.rate == expected_rate for p in shocked.points)
 
 
@@ -76,7 +76,7 @@ def test_spread_shock_blocks_fbil_sovereign_curve_and_missing_spreads() -> None:
     with pytest.raises(StressDataUnavailableError, match="unavailable"):
         apply_parallel_spread_shock(
             (),
-            shock_bps=Decimal("50"),
+            shock_bps=Decimal(50),
             valuation_as_of=AS_OF,
             conventions=conventions,
         )
@@ -93,7 +93,7 @@ def test_spread_shock_blocks_fbil_sovereign_curve_and_missing_spreads() -> None:
     with pytest.raises(StressAbstentionError, match="FBIL or sovereign"):
         apply_parallel_spread_shock(
             fbil_points,
-            shock_bps=Decimal("50"),
+            shock_bps=Decimal(50),
             valuation_as_of=AS_OF,
             conventions=conventions,
         )
@@ -101,8 +101,8 @@ def test_spread_shock_blocks_fbil_sovereign_curve_and_missing_spreads() -> None:
     with pytest.raises(InvalidShockError, match="exceeds configured bound"):
         apply_parallel_spread_shock(
             spreads,
-            shock_bps=Decimal("-1500"),
+            shock_bps=Decimal(-1500),
             valuation_as_of=AS_OF,
             conventions=conventions,
-            max_abs_shock_bps=Decimal("1000"),
+            max_abs_shock_bps=Decimal(1000),
         )

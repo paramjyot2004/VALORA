@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
-from typing import Iterable, Literal, Sequence
+from typing import Literal
 
 from valora.comparables import ComparableBond
 from valora.domain.models import BondInstrument, CurvePoint, QuoteObservation
@@ -81,9 +82,7 @@ def _contains_synthetic_provenance(example: VerifiedValuationExample) -> bool:
         return True
     if any(point.source_id.upper().startswith("SYNTHETIC") for point in example.risk_free_points):
         return True
-    if any(point.source_id.upper().startswith("SYNTHETIC") for point in example.credit_spread_points):
-        return True
-    return False
+    return any(point.source_id.upper().startswith("SYNTHETIC") for point in example.credit_spread_points)
 
 
 def _is_unverified_nse_quote(quote: QuoteObservation | NseTradeObservation) -> bool:
@@ -91,9 +90,7 @@ def _is_unverified_nse_quote(quote: QuoteObservation | NseTradeObservation) -> b
         return True
     if quote.price_basis != "clean":
         return True
-    if quote.source_id == NSE_BHAVCOPY_SOURCE_ID:
-        return True
-    return False
+    return quote.source_id == NSE_BHAVCOPY_SOURCE_ID
 
 
 def assess_training_data_readiness(
@@ -256,8 +253,8 @@ def check_real_data_directory_readiness(
         return TrainingReadinessReport(
             status="blocked_by_data_availability",
             reasons=(
-                f"No verified clean-price bond targets, verified instrument terms, or verified "
-                f"corporate credit-spread datasets found under {root}.",
+                "No verified clean-price bond targets, verified instrument terms, or verified "
+                + f"corporate credit-spread datasets found under {root}.",
             ),
             verified_target_count=0,
             minimum_required_count=minimum_required_count,
@@ -273,8 +270,8 @@ def check_real_data_directory_readiness(
         status="blocked_by_data_availability",
         reasons=(
             f"Found {len(non_ignored_files)} file(s) under {root}, but no verified clean-price "
-            "corporate bond training manifest/schema is verified yet; NSE price basis and "
-            "corporate credit-spread curves remain unverified.",
+            + "corporate bond training manifest/schema is verified yet; NSE price basis and "
+            + "corporate credit-spread curves remain unverified.",
         ),
         verified_target_count=0,
         minimum_required_count=minimum_required_count,

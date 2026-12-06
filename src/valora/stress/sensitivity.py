@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Sequence
 
 from valora.domain.models import BondInstrument, CurvePoint
 from valora.finance.cashflows import generate_cash_flows
@@ -46,7 +46,7 @@ def calculate_macaulay_duration(
     credit_spread_points: Sequence[CurvePoint],
     conventions: FinancialConventions,
     *,
-    face_amount: Decimal = Decimal("100"),
+    face_amount: Decimal = Decimal(100),
     min_dirty_price: Decimal = Decimal("1e-8"),
 ) -> Decimal:
     """Compute PV-weighted Macaulay duration in years using VALORA cash flows and discount factors."""
@@ -91,7 +91,7 @@ def calculate_bond_sensitivities(
     *,
     config: StressConfig | None = None,
     bump_bps: Decimal | None = None,
-    face_amount: Decimal = Decimal("100"),
+    face_amount: Decimal = Decimal(100),
 ) -> SensitivityMetrics:
     """Compute fixed-income duration, convexity, DV01/PV01, IR-DV01, and CS01 via DCF bumping.
 
@@ -119,7 +119,7 @@ def calculate_bond_sensitivities(
         raise InvalidShockError("Finite-difference bump_bps must be a Decimal.")
     if not effective_bump.is_finite() or effective_bump <= 0:
         raise InvalidShockError("Finite-difference bump_bps must be positive and finite.")
-    max_abs = config.tolerances.max_abs_rate_shock_bps if config is not None else Decimal("1000")
+    max_abs = config.tolerances.max_abs_rate_shock_bps if config is not None else Decimal(1000)
     if effective_bump > max_abs:
         raise InvalidShockError(
             f"bump_bps ({effective_bump}) exceeds configured tolerance ({max_abs} bps)."
@@ -236,18 +236,18 @@ def calculate_bond_sensitivities(
     except FinancialEngineError as exc:
         raise StressAbstentionError(str(exc)) from exc
 
-    delta_y = effective_bump / Decimal("10000")
+    delta_y = effective_bump / Decimal(10000)
     p_rf_up = val_rf_up.dirty_price_per_100_face
     p_rf_down = val_rf_down.dirty_price_per_100_face
     p_sp_up = val_sp_up.dirty_price_per_100_face
     p_sp_down = val_sp_down.dirty_price_per_100_face
 
     # Because composite zero rate = rf + spread, shifting rf by ±delta_y shifts composite zero rate by ±delta_y
-    modified_duration = -(p_rf_up - p_rf_down) / (Decimal("2") * delta_y * p0)
-    convexity = (p_rf_up - Decimal("2") * p0 + p_rf_down) / ((delta_y**2) * p0)
-    ir_dv01 = -(p_rf_up - p_rf_down) / (Decimal("2") * effective_bump)
-    cs01 = -(p_sp_up - p_sp_down) / (Decimal("2") * effective_bump)
-    spread_duration = -(p_sp_up - p_sp_down) / (Decimal("2") * delta_y * p0)
+    modified_duration = -(p_rf_up - p_rf_down) / (Decimal(2) * delta_y * p0)
+    convexity = (p_rf_up - Decimal(2) * p0 + p_rf_down) / ((delta_y**2) * p0)
+    ir_dv01 = -(p_rf_up - p_rf_down) / (Decimal(2) * effective_bump)
+    cs01 = -(p_sp_up - p_sp_down) / (Decimal(2) * effective_bump)
+    spread_duration = -(p_sp_up - p_sp_down) / (Decimal(2) * delta_y * p0)
 
     for metric_name, val in (
         ("modified_duration", modified_duration),
@@ -286,7 +286,7 @@ def attribute_scenario_sensitivity(
     ):
         return base_sensitivity
 
-    total_shift = (rate_shock_bps + spread_shock_bps) / Decimal("10000")
+    total_shift = (rate_shock_bps + spread_shock_bps) / Decimal(10000)
     first_order = (
         -base_sensitivity.modified_duration_years
         * base_dirty_price_per_100_face

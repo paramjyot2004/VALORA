@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Sequence
 
 from valora.comparables import (
     ComparableBond,
@@ -60,9 +60,7 @@ def _is_synthetic_input(
         return True
     if any(p.source_id.upper().startswith("SYNTHETIC") for p in risk_free_points):
         return True
-    if any(p.source_id.upper().startswith("SYNTHETIC") for p in credit_spread_points):
-        return True
-    return False
+    return any(p.source_id.upper().startswith("SYNTHETIC") for p in credit_spread_points)
 
 
 def _dedup_refs(refs: Sequence[SourceRecordRef]) -> tuple[SourceRecordRef, ...]:
@@ -492,35 +490,23 @@ def _evaluate_single_scenario(
                 is_synthetic_test_only=synthetic_present or decision.is_synthetic_test_only,
                 base_val=base_val,
             )
-    elif abstention_policy is not None and comparable_policy is not None:
-        if abstention_policy.insufficient_comparables == "abstain":
-            try:
-                comp = rank_comparables(
-                    instrument,
-                    reference_observations,
-                    comparable_candidates,
-                    valuation_as_of=valuation_as_of,
-                    policy=comparable_policy,
-                    financial_conventions=conventions,
-                    risk_free_points=tuple(risk_free_points),
-                    credit_spread_points=tuple(credit_spread_points),
-                )
-                if not comp.support_satisfied:
-                    return _rejected_result(
-                        instrument=instrument,
-                        settlement_date=settlement_date,
-                        valuation_as_of=valuation_as_of,
-                        curve_date=curve_date,
-                        scenario=scenario,
-                        status="abstained",
-                        data_quality_status="policy_rejected",
-                        reasons=("insufficient_comparables",),
-                        warnings=warnings,
-                        source_refs=all_refs,
-                        is_synthetic_test_only=synthetic_present,
-                        base_val=base_val,
-                    )
-            except (ComparableConfigurationError, ValueError) as exc:
+    elif (
+        abstention_policy is not None
+        and comparable_policy is not None
+        and abstention_policy.insufficient_comparables == "abstain"
+    ):
+        try:
+            comp = rank_comparables(
+                instrument,
+                reference_observations,
+                comparable_candidates,
+                valuation_as_of=valuation_as_of,
+                policy=comparable_policy,
+                financial_conventions=conventions,
+                risk_free_points=tuple(risk_free_points),
+                credit_spread_points=tuple(credit_spread_points),
+            )
+            if not comp.support_satisfied:
                 return _rejected_result(
                     instrument=instrument,
                     settlement_date=settlement_date,
@@ -529,12 +515,27 @@ def _evaluate_single_scenario(
                     scenario=scenario,
                     status="abstained",
                     data_quality_status="policy_rejected",
-                    reasons=(f"comparable_policy_failure: {exc}",),
+                    reasons=("insufficient_comparables",),
                     warnings=warnings,
                     source_refs=all_refs,
                     is_synthetic_test_only=synthetic_present,
                     base_val=base_val,
                 )
+        except (ComparableConfigurationError, ValueError) as exc:
+            return _rejected_result(
+                instrument=instrument,
+                settlement_date=settlement_date,
+                valuation_as_of=valuation_as_of,
+                curve_date=curve_date,
+                scenario=scenario,
+                status="abstained",
+                data_quality_status="policy_rejected",
+                reasons=(f"comparable_policy_failure: {exc}",),
+                warnings=warnings,
+                source_refs=all_refs,
+                is_synthetic_test_only=synthetic_present,
+                base_val=base_val,
+            )
 
     # Stressed valuation via existing DCF engine
     try:
@@ -595,24 +596,27 @@ def _evaluate_single_scenario(
         )
 
     abs_change = stressed_val.clean_price_per_100_face - base_val.clean_price_per_100_face
-    if scenario.rate_shock_bps == 0 and scenario.spread_shock_bps == 0:
-        if abs(abs_change) > config.tolerances.valuation_consistency_tolerance:
-            return _rejected_result(
-                instrument=instrument,
-                settlement_date=settlement_date,
-                valuation_as_of=valuation_as_of,
-                curve_date=curve_date,
-                scenario=scenario,
-                status="abstained",
-                data_quality_status="invalid_inputs",
-                reasons=("base_case_consistency_tolerance_exceeded",),
-                warnings=warnings,
-                source_refs=all_refs,
-                is_synthetic_test_only=synthetic_present,
-                base_val=base_val,
-            )
+    if (
+        scenario.rate_shock_bps == 0
+        and scenario.spread_shock_bps == 0
+        and abs(abs_change) > config.tolerances.valuation_consistency_tolerance
+    ):
+        return _rejected_result(
+            instrument=instrument,
+            settlement_date=settlement_date,
+            valuation_as_of=valuation_as_of,
+            curve_date=curve_date,
+            scenario=scenario,
+            status="abstained",
+            data_quality_status="invalid_inputs",
+            reasons=("base_case_consistency_tolerance_exceeded",),
+            warnings=warnings,
+            source_refs=all_refs,
+            is_synthetic_test_only=synthetic_present,
+            base_val=base_val,
+        )
 
-    pct_change = (abs_change / base_val.clean_price_per_100_face) * Decimal("100")
+    pct_change = (abs_change / base_val.clean_price_per_100_face) * Decimal(100)
     if not abs_change.is_finite() or not pct_change.is_finite():
         return _rejected_result(
             instrument=instrument,
@@ -709,7 +713,7 @@ def run_stress_scenario(
     credit_spread_points: Sequence[CurvePoint],
     scenario: ScenarioDefinition,
     config: StressConfig | None = None,
-    face_amount: Decimal = Decimal("100"),
+    face_amount: Decimal = Decimal(100),
     abstention_policy: AbstentionPolicy | None = None,
     reference_observations: tuple[IssuerReferenceObservation, ...] = (),
     historical_quote: QuoteObservation | None = None,
@@ -758,7 +762,7 @@ def run_stress_suite(
     scenarios: Sequence[ScenarioDefinition] | None = None,
     config: StressConfig | None = None,
     config_hash: str | None = None,
-    face_amount: Decimal = Decimal("100"),
+    face_amount: Decimal = Decimal(100),
     abstention_policy: AbstentionPolicy | None = None,
     reference_observations: tuple[IssuerReferenceObservation, ...] = (),
     historical_quote: QuoteObservation | None = None,

@@ -5,19 +5,20 @@ from __future__ import annotations
 import csv
 import io
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Literal
 
 from valora.ingestion.interfaces import (
     DataClassification,
+    DataQualityReport,
     IngestedRecord,
     IngestionResult,
     RawInputRecord,
     RejectedRecord,
-    DataQualityReport,
     ingest_records,
 )
 from valora.validation.data_quality import ValidationIssue
@@ -291,7 +292,7 @@ def parse_nse_bhavcopy_bytes(
 ) -> IngestionResult[NseTradeObservation]:
     """Parse CSV bytes into validated records while retaining exact original data-row bytes."""
 
-    effective_received_at = received_at or datetime.now(timezone.utc)
+    effective_received_at = received_at or datetime.now(UTC)
     rows = _prepare_raw_rows(
         payload,
         source_filename=source_filename,
@@ -353,7 +354,7 @@ def load_nse_bhavcopy_directory(
     if not files:
         raise FileNotFoundError(f"No NSE Bhavcopy files matching {pattern!r} in {root}.")
 
-    effective_received_at = received_at or datetime.now(timezone.utc)
+    effective_received_at = received_at or datetime.now(UTC)
     seen_trade_keys: set[tuple[str, date]] = set()
     accepted: list[IngestedRecord[NseTradeObservation]] = []
     rejected: list[RejectedRecord] = []

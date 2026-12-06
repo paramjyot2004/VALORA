@@ -5,12 +5,12 @@ from __future__ import annotations
 import hashlib
 import json
 import platform
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from math import sqrt
 from pathlib import Path
-from typing import Mapping, Sequence
 
 from valora.ml.dataset import SnapshotRow
 from valora.ml.models import EstimatorKind, TrainedValuationModel, ValuationMethod
@@ -127,7 +127,7 @@ def build_run_manifest(
         )
     return RunManifest(
         run_id=run_id,
-        created_at_utc=datetime.now(timezone.utc).isoformat(),
+        created_at_utc=datetime.now(UTC).isoformat(),
         python_version=platform.python_version(),
         config_hash=config_hash,
         method=model.method,

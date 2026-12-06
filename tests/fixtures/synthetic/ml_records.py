@@ -6,7 +6,7 @@ as real-market performance.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 from tests.fixtures.synthetic.comparable_records import (
@@ -45,8 +45,8 @@ def ml_financial_conventions() -> FinancialConventions:
 def ml_comparable_policy() -> ComparablePolicy:
     return ComparablePolicy(
         min_eligible_count=1,
-        max_age_days=Decimal("5"),
-        max_reference_age_days=Decimal("365"),
+        max_age_days=Decimal(5),
+        max_reference_age_days=Decimal(365),
         max_results=5,
         max_maturity_difference_days=900,
         max_duration_difference_years=Decimal("2.5"),
@@ -61,10 +61,10 @@ def ml_comparable_policy() -> ComparablePolicy:
             ("issuer_sector", Decimal("0.10")),
         ),
         normalization_scales=(
-            ("maturity_days", Decimal("900")),
+            ("maturity_days", Decimal(900)),
             ("macaulay_duration_years", Decimal("2.5")),
             ("coupon_rate", Decimal("0.05")),
-            ("rating_notches", Decimal("2")),
+            ("rating_notches", Decimal(2)),
         ),
         rating_scale_mappings=(),
         sector_compatibility=(),
@@ -79,11 +79,11 @@ def ml_split_config() -> SplitConfig:
         order=("train", "calibration", "test"),
         chronology_field="valuation_as_of",
         availability_field="available_at",
-        train_end=datetime(2024, 3, 20, 23, 59, tzinfo=timezone.utc),
-        calibration_start=datetime(2024, 3, 23, 0, 0, tzinfo=timezone.utc),
-        calibration_end=datetime(2024, 4, 20, 23, 59, tzinfo=timezone.utc),
-        test_start=datetime(2024, 4, 23, 0, 0, tzinfo=timezone.utc),
-        test_end=datetime(2024, 5, 25, 23, 59, tzinfo=timezone.utc),
+        train_end=datetime(2024, 3, 20, 23, 59, tzinfo=UTC),
+        calibration_start=datetime(2024, 3, 23, 0, 0, tzinfo=UTC),
+        calibration_end=datetime(2024, 4, 20, 23, 59, tzinfo=UTC),
+        test_start=datetime(2024, 4, 23, 0, 0, tzinfo=UTC),
+        test_end=datetime(2024, 5, 25, 23, 59, tzinfo=UTC),
         embargo_calendar_days=2,
         reject_overlapping_partitions=True,
         test_is_untouched_until_final_evaluation=True,
@@ -151,7 +151,7 @@ def make_synthetic_example(
     include_comparable: bool = True,
 ) -> VerifiedValuationExample:
     """Create one deterministic synthetic valuation example on a non-coupon settlement day."""
-    as_of = datetime(valuation_day.year, valuation_day.month, valuation_day.day, 17, 0, tzinfo=timezone.utc)
+    as_of = datetime(valuation_day.year, valuation_day.month, valuation_day.day, 17, 0, tzinfo=UTC)
     obs_at = as_of - timedelta(hours=1)
     avail_at = as_of - timedelta(minutes=30)
     ingested_at = as_of - timedelta(minutes=15)
@@ -168,9 +168,9 @@ def make_synthetic_example(
         day_count_convention="ACT/365F",
         source_id="SYNTHETIC_TEST_BOND_SOURCE",
         source_record_id=f"ml-terms-{index:03d}",
-        observed_at=datetime(2023, 1, 10, 12, 0, tzinfo=timezone.utc),
-        available_at=datetime(2023, 1, 10, 12, 5, tzinfo=timezone.utc),
-        ingested_at=datetime(2023, 1, 10, 12, 10, tzinfo=timezone.utc),
+        observed_at=datetime(2023, 1, 10, 12, 0, tzinfo=UTC),
+        available_at=datetime(2023, 1, 10, 12, 5, tzinfo=UTC),
+        ingested_at=datetime(2023, 1, 10, 12, 10, tzinfo=UTC),
         business_day_convention="unadjusted",
         calendar_id=None,
     )
@@ -212,9 +212,9 @@ def make_synthetic_example(
             classification_scheme=RATING_SCHEME,
             source_id="SYNTHETIC_TEST_REF_SOURCE",
             source_record_id=f"ref-rating-{index:03d}",
-            observed_at=datetime(2024, 1, 5, 12, 0, tzinfo=timezone.utc),
-            available_at=datetime(2024, 1, 5, 12, 5, tzinfo=timezone.utc),
-            ingested_at=datetime(2024, 1, 5, 12, 10, tzinfo=timezone.utc),
+            observed_at=datetime(2024, 1, 5, 12, 0, tzinfo=UTC),
+            available_at=datetime(2024, 1, 5, 12, 5, tzinfo=UTC),
+            ingested_at=datetime(2024, 1, 5, 12, 10, tzinfo=UTC),
         ),
         IssuerReferenceObservation(
             issuer_id=instrument.issuer_id,
@@ -223,9 +223,9 @@ def make_synthetic_example(
             classification_scheme=SECTOR_SCHEME,
             source_id="SYNTHETIC_TEST_REF_SOURCE",
             source_record_id=f"ref-sector-{index:03d}",
-            observed_at=datetime(2024, 1, 5, 12, 0, tzinfo=timezone.utc),
-            available_at=datetime(2024, 1, 5, 12, 5, tzinfo=timezone.utc),
-            ingested_at=datetime(2024, 1, 5, 12, 10, tzinfo=timezone.utc),
+            observed_at=datetime(2024, 1, 5, 12, 0, tzinfo=UTC),
+            available_at=datetime(2024, 1, 5, 12, 5, tzinfo=UTC),
+            ingested_at=datetime(2024, 1, 5, 12, 10, tzinfo=UTC),
         ),
     )
 
@@ -243,9 +243,9 @@ def make_synthetic_example(
             day_count_convention="ACT/365F",
             source_id="SYNTHETIC_TEST_BOND_SOURCE",
             source_record_id=f"peer-terms-{index:03d}",
-            observed_at=datetime(2023, 1, 10, 12, 0, tzinfo=timezone.utc),
-            available_at=datetime(2023, 1, 10, 12, 5, tzinfo=timezone.utc),
-            ingested_at=datetime(2023, 1, 10, 12, 10, tzinfo=timezone.utc),
+            observed_at=datetime(2023, 1, 10, 12, 0, tzinfo=UTC),
+            available_at=datetime(2023, 1, 10, 12, 5, tzinfo=UTC),
+            ingested_at=datetime(2023, 1, 10, 12, 10, tzinfo=UTC),
             business_day_convention="unadjusted",
             calendar_id=None,
         )

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Mapping
 
 import yaml
 
@@ -66,18 +66,18 @@ def _optional_utc_datetime(value: object, field: str) -> datetime | None:
     if isinstance(value, datetime):
         if value.tzinfo is None or value.utcoffset() is None:
             raise SplitPolicyError(f"Split timestamp {field!r} must include a timezone.")
-        return value.astimezone(timezone.utc)
+        return value.astimezone(UTC)
     if isinstance(value, str):
         text = value.strip()
         if not text:
             raise SplitPolicyError(f"Split timestamp {field!r} must not be blank.")
         try:
-            parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+            parsed = datetime.fromisoformat(text)
         except ValueError as error:
             raise SplitPolicyError(f"Split timestamp {field!r} is not valid ISO-8601: {value!r}.") from error
         if parsed.tzinfo is None or parsed.utcoffset() is None:
             raise SplitPolicyError(f"Split timestamp {field!r} must include a timezone.")
-        return parsed.astimezone(timezone.utc)
+        return parsed.astimezone(UTC)
     raise SplitPolicyError(f"Split timestamp {field!r} must be an ISO-8601 string, datetime, or null.")
 
 

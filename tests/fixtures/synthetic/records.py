@@ -1,6 +1,6 @@
 """Clearly synthetic records for tests only; none represent market observations."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from valora.domain.models import (
@@ -12,9 +12,9 @@ from valora.domain.models import (
     ValuationSnapshot,
 )
 
-TEST_OBSERVED_AT = datetime(2024, 1, 2, 15, 0, tzinfo=timezone.utc)
-TEST_AVAILABLE_AT = datetime(2024, 1, 2, 15, 5, tzinfo=timezone.utc)
-TEST_INGESTED_AT = datetime(2024, 1, 2, 15, 10, tzinfo=timezone.utc)
+TEST_OBSERVED_AT = datetime(2024, 1, 2, 15, 0, tzinfo=UTC)
+TEST_AVAILABLE_AT = datetime(2024, 1, 2, 15, 5, tzinfo=UTC)
+TEST_INGESTED_AT = datetime(2024, 1, 2, 15, 10, tzinfo=UTC)
 
 
 def instrument(**overrides: object) -> BondInstrument:
@@ -67,7 +67,7 @@ def curve_point(**overrides: object) -> CurvePoint:
         "observed_at": TEST_OBSERVED_AT,
         "available_at": TEST_AVAILABLE_AT,
         "ingested_at": TEST_INGESTED_AT,
-        "tenor": Decimal("5"),
+        "tenor": Decimal(5),
         "tenor_unit": "years",
     }
     values.update(overrides)

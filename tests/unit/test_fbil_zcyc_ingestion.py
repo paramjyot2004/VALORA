@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, time, timezone
+from datetime import UTC, date, datetime, time
 from decimal import Decimal
 from pathlib import Path
 
@@ -29,7 +29,7 @@ from valora.ingestion.fbil_zcyc import (
 from valora.ingestion.interfaces import RawInputRecord
 from valora.validation.data_quality import validate_record
 
-SYNTHETIC_INGESTED_AT = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+SYNTHETIC_INGESTED_AT = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 REAL_CURVES_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "market_curves"
 
 
@@ -125,11 +125,11 @@ def test_interpolation_and_no_extrapolation() -> None:
         _raw_fbil(_synthetic_fbil_csv()),
         allow_synthetic_for_testing=True,
     )
-    assert curve.interpolate_rate(Decimal("1"), "semiannual") == Decimal("0.0661")
+    assert curve.interpolate_rate(Decimal(1), "semiannual") == Decimal("0.0661")
     # Linear midpoint between 1Y (0.0661) and 5Y (0.0711) at 3Y is 0.0686
-    assert curve.interpolate_rate(Decimal("3"), "semiannual") == Decimal("0.0686")
+    assert curve.interpolate_rate(Decimal(3), "semiannual") == Decimal("0.0686")
     # Midpoint annualized between 1Y (0.0672) and 5Y (0.0724) at 3Y is 0.0698
-    assert curve.interpolate_rate(Decimal("3"), "annual") == Decimal("0.0698")
+    assert curve.interpolate_rate(Decimal(3), "annual") == Decimal("0.0698")
 
     with pytest.raises(CurveRangeError, match="extrapolation is disabled"):
         curve.interpolate_rate(Decimal("0.20"), "semiannual")
@@ -170,7 +170,7 @@ def test_fbil_curve_points_integrate_with_stage3_discount_curve() -> None:
             observed_at=curve.observed_at,
             available_at=curve.available_at,
             ingested_at=curve.ingested_at,
-            tenor=Decimal("5"),
+            tenor=Decimal(5),
             tenor_unit="years",
             compounding_convention="semiannual",
         ),
@@ -199,7 +199,7 @@ def test_fbil_curve_points_integrate_with_stage3_discount_curve() -> None:
         conventions=conventions,
     )
     df_1y = discount_factor(discount_curve, date(2027, 11, 25))
-    assert Decimal("0") < df_1y < Decimal("1")
+    assert Decimal(0) < df_1y < Decimal(1)
     with pytest.raises(CurveRangeError, match="extrapolation"):
         discount_factor(discount_curve, date(2035, 11, 25))
 
@@ -340,5 +340,5 @@ def test_real_market_curves_directory_loads_strictly_with_expected_gaps() -> Non
     sample = dataset.require_curve(date(2026, 11, 25))
     assert len(sample.nodes) == 200
     assert sample.min_tenor_years == Decimal("0.25")
-    assert sample.max_tenor_years == Decimal("50")
+    assert sample.max_tenor_years == Decimal(50)
     assert len(sample.to_curve_points("both")) == 400

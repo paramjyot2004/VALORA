@@ -1,14 +1,14 @@
 from dataclasses import replace
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
-from tests.fixtures.synthetic.records import TEST_AVAILABLE_AT, TEST_INGESTED_AT, instrument
+from tests.fixtures.synthetic.records import TEST_INGESTED_AT, instrument
 from valora.domain.models import CurvePoint
 from valora.finance.cashflows import generate_cash_flows
-from valora.finance.conventions import FinancialConventions, resolve_day_count
+from valora.finance.conventions import FinancialConventions
 from valora.finance.day_count import year_fraction
 from valora.finance.discounting import build_discount_curve, discount_factor
 from valora.finance.errors import (
@@ -22,8 +22,8 @@ from valora.finance.errors import (
 )
 from valora.finance.valuation import calculate_accrued_interest, value_bond
 
-AS_OF = datetime(2024, 1, 1, 16, 0, tzinfo=timezone.utc)
-VALUATION_AS_OF = datetime(2024, 1, 1, 17, 0, tzinfo=timezone.utc)
+AS_OF = datetime(2024, 1, 1, 16, 0, tzinfo=UTC)
+VALUATION_AS_OF = datetime(2024, 1, 1, 17, 0, tzinfo=UTC)
 
 
 def conventions(**overrides: object) -> FinancialConventions:
@@ -55,7 +55,7 @@ def point(
     tenor: str,
     rate: str,
     rate_unit: str = "decimal_fraction",
-    available_at: datetime = datetime(2024, 1, 1, 16, 5, tzinfo=timezone.utc),
+    available_at: datetime = datetime(2024, 1, 1, 16, 5, tzinfo=UTC),
     observed_at: datetime = AS_OF,
     compounding_convention: str | None = None,
 ) -> CurvePoint:
@@ -81,7 +81,7 @@ def curve_inputs(
     risk_free_rates: tuple[str, str] = ("0.02", "0.04"),
     spread_rates: tuple[str, str] = ("0.01", "0.02"),
     rate_unit: str = "decimal_fraction",
-    available_at: datetime = datetime(2024, 1, 1, 16, 5, tzinfo=timezone.utc),
+    available_at: datetime = datetime(2024, 1, 1, 16, 5, tzinfo=UTC),
 ) -> tuple[tuple[CurvePoint, ...], tuple[CurvePoint, ...]]:
     rf = tuple(
         point(
@@ -130,7 +130,7 @@ def test_coupon_schedule_and_principal_repayment_are_hand_calculated() -> None:
     flows = generate_cash_flows(
         bond,
         conventions(stub_policy="none"),
-        Decimal("100"),
+        Decimal(100),
     )
     assert [flow.payment_date for flow in flows] == [
         date(2024, 7, 31),
@@ -305,7 +305,7 @@ def test_missing_curves_future_points_currency_mismatch_and_extrapolation_fail()
             valuation_as_of=VALUATION_AS_OF,
             conventions=conventions(),
         )
-    future_rf, future_spreads = curve_inputs(available_at=datetime(2024, 2, 1, tzinfo=timezone.utc))
+    future_rf, future_spreads = curve_inputs(available_at=datetime(2024, 2, 1, tzinfo=UTC))
     with pytest.raises(CurveValidationError, match="not observable"):
         build_discount_curve(
             future_rf,
@@ -334,14 +334,14 @@ def test_missing_curves_future_points_currency_mismatch_and_extrapolation_fail()
 
 
 def test_curve_requires_two_matching_observation_timestamps() -> None:
-    rf, spreads = curve_inputs(available_at=datetime(2024, 2, 2, tzinfo=timezone.utc))
-    mismatched = tuple(replace(p, observed_at=datetime(2024, 2, 1, tzinfo=timezone.utc)) for p in spreads)
+    rf, spreads = curve_inputs(available_at=datetime(2024, 2, 2, tzinfo=UTC))
+    mismatched = tuple(replace(p, observed_at=datetime(2024, 2, 1, tzinfo=UTC)) for p in spreads)
     with pytest.raises(CurveValidationError, match="share observed_at"):
         build_discount_curve(
             rf,
             mismatched,
             currency="USD",
-            valuation_as_of=datetime(2024, 2, 3, tzinfo=timezone.utc),
+            valuation_as_of=datetime(2024, 2, 3, tzinfo=UTC),
             conventions=conventions(),
         )
 
@@ -385,17 +385,17 @@ def test_clean_dirty_identity_and_per_100_face_valuation() -> None:
         rf,
         spreads,
         conventions(),
-        face_amount=Decimal("100"),
+        face_amount=Decimal(100),
     )
-    expected_accrued = Decimal("5") * (Decimal(181) / Decimal(365))
+    expected_accrued = Decimal(5) * (Decimal(181) / Decimal(365))
     remaining_years = Decimal(184) / Decimal(365)
-    expected_dirty = Decimal("105") * (
+    expected_dirty = Decimal(105) * (
         -remaining_years * Decimal("1.05").ln()
     ).exp()
     assert result.accrued_interest_per_100_face == expected_accrued
     assert abs(result.dirty_price_per_100_face - expected_dirty) < Decimal("1e-25")
     assert result.dirty_price_per_100_face - result.accrued_interest_per_100_face == result.clean_price_per_100_face
-    assert result.cash_flows[-1].principal_amount == Decimal("100")
+    assert result.cash_flows[-1].principal_amount == Decimal(100)
     assert result.currency == "USD"
 
     scaled = value_bond(
@@ -405,7 +405,7 @@ def test_clean_dirty_identity_and_per_100_face_valuation() -> None:
         rf,
         spreads,
         conventions(),
-        face_amount=Decimal("1000"),
+        face_amount=Decimal(1000),
     )
     assert scaled.dirty_price_per_100_face == result.dirty_price_per_100_face
 

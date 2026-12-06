@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Literal, Sequence
+from typing import Literal
 
 from valora.stress.config import StressConfig
 from valora.stress.errors import InvalidShockError, StressConfigurationError

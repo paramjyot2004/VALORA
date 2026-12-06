@@ -5,11 +5,9 @@ from __future__ import annotations
 import csv
 import io
 import json
-from pathlib import Path
-from datetime import date, datetime, timezone
+from datetime import date
 from decimal import Decimal
-
-import pytest
+from pathlib import Path
 
 from tests.fixtures.synthetic.ml_records import make_synthetic_example, ml_financial_conventions
 from valora.finance.valuation import value_bond
@@ -73,8 +71,8 @@ def test_base_case_matches_dcf_engine_and_shocks_move_clean_price_consistently()
     assert res_base.data_quality_status == "synthetic_test_only"
     assert res_base.base_clean_price_per_100_face == base_dcf.clean_price_per_100_face
     assert res_base.stressed_clean_price_per_100_face == base_dcf.clean_price_per_100_face
-    assert res_base.absolute_change_per_100_face == Decimal("0")
-    assert res_base.percentage_change == Decimal("0")
+    assert res_base.absolute_change_per_100_face == Decimal(0)
+    assert res_base.percentage_change == Decimal(0)
     assert res_base.valuation_outcome == "unchanged"
     assert res_base.curve_date == ex.risk_free_points[0].observed_at.date()
 
@@ -154,7 +152,7 @@ def test_full_stress_suite_is_deterministic_and_serializes_to_json_and_csv(tmp_p
     assert suite_a.to_csv() == suite_b.to_csv()
 
     by_id = {r.scenario_id: r for r in suite_a.results}
-    assert by_id["combined_base"].absolute_change_per_100_face == Decimal("0")
+    assert by_id["combined_base"].absolute_change_per_100_face == Decimal(0)
     assert by_id["severe_adverse_market"].absolute_change_per_100_face < by_id["rate_plus_200bps"].absolute_change_per_100_face
     assert by_id["rising_rates_widening_spreads"].valuation_outcome == "loss"
     assert by_id["falling_rates_widening_spreads"].valuation_outcome == "loss"
