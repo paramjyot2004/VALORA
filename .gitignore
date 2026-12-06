@@ -32,3 +32,12 @@ data/**/*.xlsx
 data/**/*.xls
 data/**/*.parquet
 data/**/*.zip
+
+# Local Python 3.11 virtual environment
+.venv311/
+
+# Temporary VALORA export and backup files
+EXPORT_MANIFEST.*
+VALORA_phase*_export.zip
+valora_phase*_export_base64_part_*.md
+*_pre_phase8_backup.*
