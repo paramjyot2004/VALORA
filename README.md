@@ -12,9 +12,11 @@ VALORA is a modular foundation for valuing plain fixed-rate corporate bonds. Its
 - Risk-free plus credit-spread curve construction and discounting.
 - Clean and dirty bond valuation per 100 face value.
 - Comparable eligibility, ranking and initial feature engineering.
+- ML valuation comparison pipeline (`dcf_only`, `direct_ml`, `dcf_plus_residual`), split conformal calibration, and fail-closed reliability/abstention gating.
+- Stress testing, scenario analysis, and fixed-income sensitivity metrics (`src/valora/stress/`, documented in `docs/stress_testing.md`).
 - Data-quality validation and synthetic unit-test fixtures.
 
-The project currently has 108 passing automated tests.
+All implemented modules retain explicit real-market safeguards; Phase 5–8 tests validate pipeline and quantitative behavior on explicitly labeled synthetic fixtures rather than verified real-market corporate bond targets.
 
 ## Financial safeguards
 
@@ -25,6 +27,7 @@ It does not silently:
 - Extrapolate beyond available curve tenors.
 - Infer missing financial conventions.
 - Treat unverified NSE trade prices as verified clean prices.
+- Use sovereign FBIL curves as corporate credit-spread curves.
 
 The NSE price basis remains unverified, and a verified corporate credit-spread dataset is not yet integrated. Therefore, the current implementation does not claim production-market pricing accuracy.
 
@@ -36,8 +39,12 @@ The NSE price basis remains unverified, and a verified corporate credit-spread d
 - `src/valora/finance/` — cash flows, day counts, discounting and valuation.
 - `src/valora/comparables/` — comparable eligibility and ranking.
 - `src/valora/features/` — financial feature engineering.
+- `src/valora/ml/` — ML valuation pipeline, chronological splitting, and readiness guards.
+- `src/valora/uncertainty/` — split conformal interval calibration.
+- `src/valora/reliability/` — fail-closed reliability checks and abstention policy.
+- `src/valora/stress/` — rate/spread shocks, combined stress scenarios, and sensitivity metrics.
 - `config/` — financial, scenario and data-split configuration.
-- `docs/` — data contracts, financial conventions and reproducibility.
+- `docs/` — data contracts, financial conventions, stress testing, and reproducibility.
 - `tests/` — automated tests and synthetic-only fixtures.
 
 ## Setup
@@ -50,6 +57,4 @@ Install the project and development dependencies:
 python -m pip install -e ".[dev]"
 python -m pytest -q
 docker build -t valora .
-
-Test-Path README.md
-Get-Content README.md -Tail 15
+```
